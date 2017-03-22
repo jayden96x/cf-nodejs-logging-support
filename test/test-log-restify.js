@@ -5,11 +5,11 @@ chai.should();
 describe('Test log-restify', function () {
 
     var core = null;
-    var expressLogger;
+    var restifyLogger;
     beforeEach(function () {
         core = require("../cf-nodejs-logging-support-core/log-core.js");
-        expressLogger = require("../cf-nodejs-logging-support-restify/log-restify.js");
-        expressLogger.setCoreLogger(core);
+        restifyLogger = require("../cf-nodejs-logging-support-restify/log-restify.js");
+        restifyLogger.setCoreLogger(core);
     });
 
 
@@ -34,12 +34,12 @@ describe('Test log-restify', function () {
         });
 
         it("Test linking setLoggingLevel", function () {
-            expressLogger.setLoggingLevel("test");
+            restifyLogger.setLoggingLevel("test");
             assert.equal(callCounter, 1);
         });
 
         it("Test linking logMessage", function () {
-            expressLogger.logMessage("test");
+            restifyLogger.logMessage("test");
             assert.equal(callCounter, 1);
         });
 
@@ -50,7 +50,7 @@ describe('Test log-restify', function () {
             res.on = function (tag, func) {
                 fireLog = func;
             };
-            expressLogger.logNetwork(req, res, function () {});
+            restifyLogger.logNetwork(req, res, function () {});
             fireLog();
             assert.equal(callCounter, 2);
         });
@@ -97,7 +97,7 @@ describe('Test log-restify', function () {
                     }
                 };
 
-                expressLogger.logNetwork(req, res, next);
+                restifyLogger.logNetwork(req, res, next);
                 fireLog();
 
                 logObject.correlation_id.should.equal("correctID");
@@ -110,14 +110,14 @@ describe('Test log-restify', function () {
                     }
                 };
 
-                expressLogger.logNetwork(req, res, next);
+                restifyLogger.logNetwork(req, res, next);
                 fireLog();
 
                 logObject.correlation_id.should.equal("correctID");
             });
 
             it('Test generated uuid', function () {
-                expressLogger.logNetwork(req, res, next);
+                restifyLogger.logNetwork(req, res, next);
                 fireLog();
 
                 var uuid = logObject.correlation_id;
@@ -136,7 +136,7 @@ describe('Test log-restify', function () {
                     }
                 };
 
-                expressLogger.logNetwork(req, res, next);
+                restifyLogger.logNetwork(req, res, next);
                 fireLog();
 
                 logObject.correlation_id.should.equal("correctID");
@@ -150,7 +150,7 @@ describe('Test log-restify', function () {
                 }
             };
 
-            expressLogger.logNetwork(req, res, next);
+            restifyLogger.logNetwork(req, res, next);
             fireLog();
 
             logObject.request_id.should.equal("correctID");
@@ -159,7 +159,7 @@ describe('Test log-restify', function () {
         it('Test request', function () {
             req.url = "correctUrl";
 
-            expressLogger.logNetwork(req, res, next);
+            restifyLogger.logNetwork(req, res, next);
             fireLog();
 
             logObject.request.should.equal("correctUrl");
@@ -168,7 +168,7 @@ describe('Test log-restify', function () {
         it('Test response_status', function () {
             res.statusCode = 418;
 
-            expressLogger.logNetwork(req, res, next);
+            restifyLogger.logNetwork(req, res, next);
             fireLog();
 
             logObject.response_status.should.equal(418);
@@ -177,7 +177,7 @@ describe('Test log-restify', function () {
         it('Test method', function () {
             req.method = "correctMethod";
 
-            expressLogger.logNetwork(req, res, next);
+            restifyLogger.logNetwork(req, res, next);
             fireLog();
 
             logObject.method.should.equal("correctMethod");
@@ -190,7 +190,7 @@ describe('Test log-restify', function () {
                 }
                 return null;
             };
-            expressLogger.logNetwork(req, res, next);
+            restifyLogger.logNetwork(req, res, next);
             fireLog();
 
             logObject.request_size_b.should.equal(4711);
@@ -203,7 +203,7 @@ describe('Test log-restify', function () {
                 }
                 return null;
             };
-            expressLogger.logNetwork(req, res, next);
+            restifyLogger.logNetwork(req, res, next);
             fireLog();
 
             logObject.response_size_b.should.equal(4711);
@@ -216,7 +216,7 @@ describe('Test log-restify', function () {
                 }
                 return null;
             };
-            expressLogger.logNetwork(req, res, next);
+            restifyLogger.logNetwork(req, res, next);
             fireLog();
 
             logObject.request_size_b.should.equal(4711);
@@ -225,7 +225,7 @@ describe('Test log-restify', function () {
         it('Test remote_host', function () {
             req.connection = {};
             req.connection.remoteAddress = "correctAddress";
-            expressLogger.logNetwork(req, res, next);
+            restifyLogger.logNetwork(req, res, next);
             fireLog();
 
             logObject.remote_host.should.equal("correctAddress");
@@ -234,7 +234,7 @@ describe('Test log-restify', function () {
         it('Test remote_port', function () {
             req.connection = {};
             req.connection.remotePort = "correctPort";
-            expressLogger.logNetwork(req, res, next);
+            restifyLogger.logNetwork(req, res, next);
             fireLog();
 
             logObject.remote_port.should.equal("correctPort");
@@ -243,7 +243,7 @@ describe('Test log-restify', function () {
         it('Test x_forwarded_for', function () {
             req.headers = {};
             req.headers['x-forwarded-for'] = "testingHeader";
-            expressLogger.logNetwork(req, res, next);
+            restifyLogger.logNetwork(req, res, next);
             fireLog();
 
             logObject.x_forwarded_for.should.equal("testingHeader");
@@ -251,7 +251,7 @@ describe('Test log-restify', function () {
 
         it('Test remote_ip', function () {
             req.connection.remoteAddress = "correctAddress";
-            expressLogger.logNetwork(req, res, next);
+            restifyLogger.logNetwork(req, res, next);
             fireLog();
 
             logObject.remote_ip.should.equal("correctAddress");
@@ -263,14 +263,14 @@ describe('Test log-restify', function () {
                     return "text/html;charset=UTF-8";
                 }
             };
-            expressLogger.logNetwork(req, res, next);
+            restifyLogger.logNetwork(req, res, next);
             fireLog();
             logObject.response_content_type.should.equal("text/html;charset=UTF-8");
         });
 
         it('Test protocol', function () {
             req.httpVersion = 1.1;
-            expressLogger.logNetwork(req, res, next);
+            restifyLogger.logNetwork(req, res, next);
             fireLog();
             logObject.protocol.should.equal("HTTP/1.1");
         });
@@ -284,23 +284,36 @@ describe('Test log-restify', function () {
                 clock.restore();
             });
             it('Test received_at', function () {
-                expressLogger.logNetwork(req, res, next);
+                restifyLogger.logNetwork(req, res, next);
                 fireLog();
                 logObject.request_received_at.should.equal((new Date()).toJSON());
             });
 
+
+            it('Test response_sent_at', function () {
+                restifyLogger.logNetwork(req, res, next);
+                clock.tick(100);
+                fireLog();
+                logObject.response_sent_at.should.equal((new Date()).toJSON());
+            });
+
             it('Test response_time', function () {
-                expressLogger.logNetwork(req, res, next);
+                restifyLogger.logNetwork(req, res, next);
                 clock.tick(100);
                 fireLog();
 
                 logObject.response_time_ms.should.equal(100);
+                restifyLogger.logNetwork(req, res, next);
+                clock.tick(50);
+                fireLog();
+
+                logObject.response_time_ms.should.equal(50);
             });
         });
 
 
         it('Test static fields', function () {
-            expressLogger.logNetwork(req, res, next);
+            restifyLogger.logNetwork(req, res, next);
             fireLog();
 
             logObject.type.should.equal("request");
@@ -310,7 +323,7 @@ describe('Test log-restify', function () {
         });
 
         it('Test default values', function () {
-            expressLogger.logNetwork(req, res, next);
+            restifyLogger.logNetwork(req, res, next);
             fireLog();
 
             logObject.request_id.should.equal("-");
@@ -340,11 +353,11 @@ describe('Test log-restify', function () {
         });
 
         it("Test Logging level", function () {
-            expressLogger.setLoggingLevel("error");
+            restifyLogger.setLoggingLevel("error");
             level.should.equal("error");
-            expressLogger.setLoggingLevel("log");
+            restifyLogger.setLoggingLevel("log");
             level.should.equal("log");
-            expressLogger.setLoggingLevel("test");
+            restifyLogger.setLoggingLevel("test");
             level.should.equal("test");
         });
     });
@@ -363,7 +376,7 @@ describe('Test log-restify', function () {
         });
 
         it("Test arg conservation", function () {
-            expressLogger.logMessage("test", "this", {
+            restifyLogger.logMessage("test", "this", {
                 "totally": "random"
             });
             expArg[0].should.equal("test");
@@ -373,7 +386,7 @@ describe('Test log-restify', function () {
             assert.equal(expArg[3], undefined);
         });
     });
-    
+
     describe('Test setLogPattern', function () {
         var pattern = null;
 
@@ -385,7 +398,7 @@ describe('Test log-restify', function () {
         });
 
         it("Test pattern conservation", function () {
-            expressLogger.setLogPattern("{{hallo}} - {{welt}}");
+            restifyLogger.setLogPattern("{{hallo}} - {{welt}}");
 
             pattern.should.equal("{{hallo}} - {{welt}}");
 
