@@ -6,6 +6,7 @@
                 "type": "req-header",
                 "name": "x-vcap-request-id"
             },
+            "isContext": true,
             "output": [
                 "msg-log",
                 "req-log"
@@ -195,12 +196,14 @@
                 },
                 {
                     "type": "config-field",
-                    "name": "request_id"
+                    "name": "request_id",
+                    "regExp": "[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[0-9a-f]{4}-[0-9a-f]{12}"
                 },
                 {
                     "type": "uuid"
                 }
             ],
+            "isContext": true,
             "output": [
                 "msg-log",
                 "req-log"
@@ -212,6 +215,7 @@
                 "type": "req-header",
                 "name": "tenantid"
             },
+            "isContext": true,
             "output": [
                 "msg-log",
                 "req-log"
